@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cafe Receipt System</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #2c3e50, #1a1a2e);
+      margin: 0;
+      padding: 20px;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: #333;
+    }
+
+    .container {
+      background: #F8EEDF;
+      padding: 30px;
+      border-radius: 20px;
+      width: 90%;
+      max-width: 450px;
+      box-shadow: 0 12px 25px rgba(0, 0, 0, 0.4);
+      text-align: center;
+    }
+
+    h2 { 
+      margin-bottom: 20px; 
+      color: #2c3e50; 
+      font-size: 26px;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+    }
+
+    .payment-buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      margin-top: 25px;
+    }
+
+    button {
+      padding: 18px 0;
+      font-size: 20px;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      color: white;
+      width: 100%;
+      transition: all 0.3s ease;
+      font-weight: bold;
+    }
+    
+    .cash { 
+      background: linear-gradient(to right, #4CAF50, #2E7D32);
+    }
+    
+    .card { 
+      background: linear-gradient(to right, #2196F3, #1565C0);
+    }
+    
+    button:hover { 
+      transform: translateY(-3px);
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    }
+
+    .receipt-box {
+      background: #FFF8F0;
+      color: #000;
+      font-family: "Courier New", Courier, monospace;
+      padding: 25px;
+      border-radius: 15px;
+      width: 100%;
+      text-align: left;
+      box-shadow: inset 0 0 10px rgba(0,0,0,0.05);
+      box-sizing: border-box;
+    }
+
+    .receipt-box h3 {
+      text-align: center;
+      margin-bottom: 15px;
+      color: #2c3e50;
+      font-size: 24px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    .small {
+      font-size: 14px;
+      color: #555;
+    }
+
+    .line {
+      border-top: 2px dashed #aaa;
+      margin: 20px 0;
+    }
+
+    .receipt-box ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .receipt-box ul li {
+      display: flex;
+      justify-content: space-between;
+      margin: 12px 0;
+      font-size: 17px;
+      padding: 5px 0;
+      border-bottom: 1px dotted #ddd;
+    }
+
+    .center { 
+      text-align: center; 
+    }
+
+    .total {
+      font-weight: bold;
+      font-size: 20px;
+      text-align: right;
+      margin-top: 15px;
+      padding-top: 10px;
+      border-top: 2px solid #2c3e50;
+    }
+    
+    .highlight {
+      background-color: #ffeb3b;
+      padding: 2px 5px;
+      border-radius: 3px;
+    }
+    
+    .receipt-header {
+      margin-bottom: 20px;
+    }
+    
+    .receipt-footer {
+      margin-top: 20px;
+      font-style: italic;
+    }
+    
+    /* Responsive adjustments */
+    @media (max-width: 480px) {
+      body {
+        padding: 15px;
+      }
+      
+      .container {
+        padding: 20px 15px;
+      }
+      
+      h2 {
+        font-size: 22px;
+      }
+      
+      button {
+        padding: 16px 0;
+        font-size: 18px;
+      }
+      
+      .receipt-box {
+        padding: 20px;
+      }
+      
+      .receipt-box h3 {
+        font-size: 22px;
+      }
+      
+      .receipt-box ul li {
+        font-size: 16px;
+      }
+      
+      .total {
+        font-size: 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Screen 1: Payment Options -->
+  <div class="container" id="paymentScreen">
+    <h2>Select Payment Method</h2>
+    <div class="payment-buttons">
+      <button class="cash" onclick="showReceipt('Cash')">💵 Cash Payment</button>
+      <button class="card" onclick="showReceipt('Card')">💳 Card Payment</button>
+    </div>
+  </div>
+
+  <!-- Screen 2: Receipt -->
+  <div class="container" id="receiptScreen" style="display: none;">
+    <div class="receipt-box">
+      <div class="receipt-header">
+        <h3>CAFE RECEIPT</h3>
+        <p class="center small">123 ILOILO, CITY</p>
+        <p class="center small">Tel: 123-456-7890</p>
+      </div>
+
+      <div class="line"></div>
+      <p><strong>Name:</strong> <span id="customer">MAX</span></p>
+      <p><strong>Date & Time:</strong> <span id="datetime">9/7/2025, 4:21:19 PM</span></p>
+      <p><strong>Address:</strong> <span id="address">JANIUAY</span></p>
+      <p><strong>Contact:</strong> <span id="contact">09876</span></p>
+      <p><strong>Payment:</strong> <span id="method">Cash</span></p>
+
+      <div class="line"></div>
+      <p><strong>Orders:</strong></p>
+      <ul id="orderList">
+        <li><span>Mineral Water x1</span><span>20.00</span></li>
+        <li><span>Soda x1</span><span>30.00</span></li>
+      </ul>
+
+      <div class="line"></div>
+      <p class="total">Total: <span id="total">50.00</span></p>
+      <div class="line"></div>
+
+      <div class="receipt-footer">
+        <p class="center small">PLEASE VISIT US AGAIN</p>
+        <p class="center small">THANK YOU!</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Function to parse URL parameters
+    function getUrlParams() {
+      const params = {};
+      const queryString = window.location.search;
+      const urlParams = new URLSearchParams(queryString);
+      
+      params.customer = decodeURIComponent(urlParams.get('customer') || 'MAX');
+      params.address = decodeURIComponent(urlParams.get('address') || 'JANIUAY');
+      params.contact = decodeURIComponent(urlParams.get('contact') || '09876');
+      params.orders = decodeURIComponent(urlParams.get('orders') || 'Mineral Water x1 (20.00), Soda x1 (30.00)');
+      params.amount = urlParams.get('amount') || '50.00';
+      
+      return params;
+    }
+
+    // Function to parse order items
+    function parseOrderItems(orderString) {
+      // Handle different possible formats
+      if (orderString.includes('(') && orderString.includes(')')) {
+        // Format: "Item xQty (Price), Item xQty (Price)"
+        return orderString.split(',').map(item => {
+          const match = item.trim().match(/(.*?)\s*x(\d+)\s*\((.*?)\)/);
+          if (match) {
+            return {
+              name: match[1].trim(),
+              quantity: parseInt(match[2]),
+              price: parseFloat(match[3])
+            };
+          }
+          return null;
+        }).filter(item => item !== null);
+      } else {
+        // Default format for demo
+        return [
+          { name: 'Mineral Water', quantity: 1, price: 20.00 },
+          { name: 'Soda', quantity: 1, price: 30.00 }
+        ];
+      }
+    }
+
+    // Initialize the page with URL parameters
+    function initPage() {
+      const params = getUrlParams();
+      const orderItems = parseOrderItems(params.orders);
+      let total = 0;
+      
+      // Update customer info
+      document.getElementById("customer").innerText = params.customer;
+      document.getElementById("address").innerText = params.address;
+      document.getElementById("contact").innerText = params.contact;
+      document.getElementById("datetime").innerText = new Date().toLocaleString();
+      
+      // Update order list
+      const orderList = document.getElementById("orderList");
+      orderList.innerHTML = '';
+      
+      orderItems.forEach(item => {
+        const li = document.createElement("li");
+        li.innerHTML = `<span>${item.name} x${item.quantity}</span><span>${item.price.toFixed(2)}</span>`;
+        orderList.appendChild(li);
+        total += item.price;
+      });
+      
+      // Use the amount from URL if provided, otherwise calculate
+      const finalTotal = params.amount ? parseFloat(params.amount) : total;
+      document.getElementById("total").innerText = finalTotal.toFixed(2);
+    }
+
+    // Function to show receipt
+    function showReceipt(method) {
+      document.getElementById("paymentScreen").style.display = "none";
+      document.getElementById("receiptScreen").style.display = "flex";
+      document.getElementById("method").innerText = method;
+    }
+
+    // Initialize the page when it loads
+    window.onload = initPage;
+  </script>
+</body>
+</html>
